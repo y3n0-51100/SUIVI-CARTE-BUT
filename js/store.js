@@ -25,14 +25,12 @@ async function firestoreImpl() {
   });
   const col = fs.collection(db, COLLECTION);
 
-  // Import initial : uniquement si le marqueur n'existe pas encore
+  // Import initial de l'historique Excel : uniquement si la collection est vide
   async function seedIfNeeded() {
-    const markerRef = fs.doc(db, "meta", "import-excel");
-    const marker = await fs.getDoc(markerRef);
-    if (marker.exists()) return;
+    const snap = await fs.getDocs(fs.query(col, fs.limit(1)));
+    if (!snap.empty) return;
     const batch = fs.writeBatch(db);
     SEED_DATA.forEach((e, i) => batch.set(fs.doc(col, seedId(i)), { ...e, createdAt: Date.now() }));
-    batch.set(markerRef, { done: true, count: SEED_DATA.length, at: Date.now() });
     await batch.commit();
   }
 
