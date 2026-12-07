@@ -7,12 +7,12 @@
 // (données stockées dans le navigateur uniquement).
 // =====================================================================
 export const firebaseConfig = {
-  apiKey: "A_REMPLIR",
-  authDomain: "A_REMPLIR.firebaseapp.com",
-  projectId: "A_REMPLIR",
-  storageBucket: "A_REMPLIR.appspot.com",
-  messagingSenderId: "A_REMPLIR",
-  appId: "A_REMPLIR"
+  apiKey: "AIzaSyCFpEsWaai2E4C-i8kpo5T8A38FYmCnuEk",
+  authDomain: "suivi-carte.firebaseapp.com",
+  projectId: "suivi-carte",
+  storageBucket: "suivi-carte.firebasestorage.app",
+  messagingSenderId: "833942879730",
+  appId: "1:833942879730:web:ffe451bf397d6f95bb7f6b"
 };
 
 // Nom de la collection Firestore
