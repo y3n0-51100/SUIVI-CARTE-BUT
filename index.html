@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carte BUT · Conflans — Suivi des ouvertures</title>
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="icon" href="images/logo-but.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <!-- Scène 3D plein écran -->
+  <canvas id="scene" class="scene_canvas" aria-hidden="true"></canvas>
+  <div class="scene_glow" aria-hidden="true"></div>
+  <div class="scene_grid" aria-hidden="true"></div>
+
+  <!-- Écran d'intro -->
+  <div class="intro_wrapper" id="intro">
+    <img src="images/logo-but.svg" alt="BUT" class="intro_logo">
+    <div class="intro_bar"><span></span></div>
+    <div class="intro_text">Chargement de l'espace Carte BUT</div>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- Barre de navigation -->
+    <header class="nav_component">
+      <div class="padding-global">
+        <div class="container-large">
+          <div class="nav_inner">
+            <a href="#" class="nav_brand">
+              <img src="images/logo-but.svg" alt="BUT" class="nav_logo">
+              <div class="nav_brand-text">
+                <span class="text-size-tiny text-color-muted">Magasin de Conflans</span>
+                <span class="nav_brand-title">Carte BUT · Suivi</span>
+              </div>
+            </a>
+            <nav class="nav_tabs" role="tablist">
+              <button class="nav_tab is-active" data-tab="ouverture" role="tab">
+                <svg viewBox="0 0 24 24" class="icon-embed-xsmall"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/></svg>
+                Ouverture
+              </button>
+              <button class="nav_tab" data-tab="analyse" role="tab">
+                <svg viewBox="0 0 24 24" class="icon-embed-xsmall"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Analyse directeur
+              </button>
+              <span class="nav_tab-indicator"></span>
+            </nav>
+            <div class="nav_status" id="status">
+              <span class="nav_status-dot"></span><span class="nav_status-text">Connexion…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrapper">
+      <!-- ================= ONGLET OUVERTURE ================= -->
+      <section class="section_ouverture tab_pane is-active" id="tab-ouverture">
+        <div class="padding-global">
+          <div class="container-large">
+            <div class="padding-section-small">
+              <div class="ouverture_hero">
+                <div class="ouverture_hero-text">
+                  <div class="tag is-red">Espace hôtesses de caisse</div>
+                  <h1 class="heading-style-h1">Nouvelle ouverture<br><span class="text-gradient">Carte BUT</span></h1>
+                  <p class="text-size-medium text-color-muted" id="today-label"></p>
+                  <div class="ouverture_today">
+                    <div class="stat_mini">
+                      <span class="stat_mini-value" id="today-count">0</span>
+                      <span class="stat_mini-label">ouvertures aujourd'hui</span>
+                    </div>
+                    <div class="stat_mini">
+                      <span class="stat_mini-value" id="month-count">0</span>
+                      <span class="stat_mini-label">ce mois-ci</span>
+                    </div>
+                    <div class="stat_mini">
+                      <span class="stat_mini-value" id="month-amount">0 €</span>
+                      <span class="stat_mini-label">financés ce mois</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Formulaire -->
+                <form class="form_component glass tilt" id="form" autocomplete="off">
+                  <div class="form_header">
+                    <h2 class="heading-style-h4">Enregistrer une carte</h2>
+                    <span class="form_date-badge" id="date-badge"></span>
+                  </div>
+                  <div class="form_grid">
+                    <div class="form_field is-half">
+                      <label for="f-date" class="form_label">Date</label>
+                      <input type="date" id="f-date" class="form_input" required>
+                    </div>
+                    <div class="form_field is-half">
+                      <label for="f-commande" class="form_label">N° de commande</label>
+                      <input type="text" id="f-commande" class="form_input" placeholder="ex : 12345" required>
+                    </div>
+                    <div class="form_field is-half">
+                      <label for="f-nom" class="form_label">Nom du client</label>
+                      <input type="text" id="f-nom" class="form_input" placeholder="DUPONT" required>
+                    </div>
+                    <div class="form_field is-half">
+                      <label for="f-prenom" class="form_label">Prénom du client</label>
+                      <input type="text" id="f-prenom" class="form_input" placeholder="Marie" required>
+                    </div>
+                    <div class="form_field is-half">
+                      <label for="f-montant" class="form_label">Montant du financement</label>
+                      <div class="form_input-wrap">
+                        <input type="number" id="f-montant" class="form_input" step="0.01" min="0" placeholder="0,00" required>
+                        <span class="form_suffix">€</span>
+                      </div>
+                    </div>
+                    <div class="form_field is-half">
+                      <label for="f-vendeur" class="form_label">Vendeur</label>
+                      <input type="text" id="f-vendeur" class="form_input" list="vendeurs-list" placeholder="Nom du vendeur" required>
+                      <datalist id="vendeurs-list"></datalist>
+                    </div>
+                    <div class="form_field">
+                      <span class="form_label">Type de financement</span>
+                      <div class="form_types" id="f-types">
+                        <label class="form_type"><input type="radio" name="type" value="Sans frais" checked><span>Sans frais</span></label>
+                        <label class="form_type"><input type="radio" name="type" value="Agios offerts"><span>Agios offerts</span></label>
+                        <label class="form_type"><input type="radio" name="type" value="Comptant"><span>Comptant</span></label>
+                        <label class="form_type"><input type="radio" name="type" value="Crédit classique"><span>Crédit classique</span></label>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="button is-large" id="submit-btn">
+                    <span>Enregistrer l'ouverture</span>
+                    <svg viewBox="0 0 24 24" class="icon-embed-xsmall"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Dernières ouvertures -->
+              <div class="recent_component glass">
+                <div class="recent_header">
+                  <h2 class="heading-style-h4">Dernières ouvertures</h2>
+                  <input type="search" class="form_input is-search" id="search" placeholder="Rechercher un client, n° de commande, vendeur…">
+                </div>
+                <div class="table_wrap">
+                  <table class="table_component">
+                    <thead><tr><th>Date</th><th>Client</th><th class="is-right">Montant</th><th>Financement</th><th>Commande</th><th>Vendeur</th><th></th></tr></thead>
+                    <tbody id="recent-body"></tbody>
+                  </table>
+                </div>
+                <button class="button is-secondary is-small" id="more-btn">Afficher plus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ONGLET ANALYSE ================= -->
+      <section class="section_analyse tab_pane" id="tab-analyse">
+        <div class="padding-global">
+          <div class="container-large">
+            <div class="padding-section-small">
+              <div class="analyse_header">
+                <div>
+                  <div class="tag is-red">Tableau de bord directeur</div>
+                  <h1 class="heading-style-h1">Analyse des <span class="text-gradient">ouvertures</span></h1>
+                </div>
+                <div class="analyse_month-picker glass">
+                  <button class="analyse_month-arrow" id="prev-month" aria-label="Mois précédent">‹</button>
+                  <select id="month-select" class="analyse_month-select"></select>
+                  <button class="analyse_month-arrow" id="next-month" aria-label="Mois suivant">›</button>
+                </div>
+              </div>
+
+              <!-- KPI -->
+              <div class="kpi_grid" id="kpis"></div>
+
+              <!-- Graphiques -->
+              <div class="chart_grid">
+                <div class="chart_card glass is-wide tilt">
+                  <div class="chart_header">
+                    <h3 class="heading-style-h5">Évolution mensuelle</h3>
+                    <div class="chart_legend"><span class="dot is-red"></span>Nb d'ouvertures <span class="dot is-white"></span>Montant financé</div>
+                  </div>
+                  <div class="chart_canvas-wrap"><canvas id="chart-evolution"></canvas></div>
+                </div>
+                <div class="chart_card glass tilt">
+                  <div class="chart_header"><h3 class="heading-style-h5">Mix financement <span class="text-color-muted" id="mix-label"></span></h3></div>
+                  <div class="chart_canvas-wrap is-donut"><canvas id="chart-mix"></canvas><div class="chart_donut-center" id="donut-center"></div></div>
+                </div>
+                <div class="chart_card glass tilt">
+                  <div class="chart_header"><h3 class="heading-style-h5">Panier moyen par mois</h3></div>
+                  <div class="chart_canvas-wrap"><canvas id="chart-panier"></canvas></div>
+                </div>
+                <div class="chart_card glass tilt">
+                  <div class="chart_header"><h3 class="heading-style-h5">Jours les plus performants <span class="text-color-muted" id="jours-label"></span></h3></div>
+                  <div class="chart_canvas-wrap"><canvas id="chart-jours"></canvas></div>
+                </div>
+                <div class="chart_card glass tilt">
+                  <div class="chart_header"><h3 class="heading-style-h5">Classement vendeurs <span class="text-color-muted" id="vendeurs-label"></span></h3></div>
+                  <div class="vendeurs_list" id="vendeurs"></div>
+                </div>
+              </div>
+
+              <!-- Tableau d'évolution -->
+              <div class="recent_component glass">
+                <div class="recent_header"><h2 class="heading-style-h4">Évolution de mois en mois</h2></div>
+                <div class="table_wrap">
+                  <table class="table_component is-evolution">
+                    <thead><tr>
+                      <th>Mois</th><th class="is-right">Ouvertures</th><th class="is-right">Évol.</th>
+                      <th class="is-right">Montant financé</th><th class="is-right">Évol.</th><th class="is-right">Panier moyen</th>
+                      <th class="is-right">Sans frais</th><th class="is-right">Agios off.</th><th class="is-right">Comptant</th><th class="is-right">Classique</th>
+                    </tr></thead>
+                    <tbody id="evolution-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Détail du mois -->
+              <div class="recent_component glass">
+                <div class="recent_header"><h2 class="heading-style-h4">Détail <span id="detail-label"></span></h2></div>
+                <div class="table_wrap">
+                  <table class="table_component">
+                    <thead><tr><th>Date</th><th>Client</th><th class="is-right">Montant</th><th>Financement</th><th>Commande</th><th>Vendeur</th></tr></thead>
+                    <tbody id="detail-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast_component" id="toast"></div>
+  <canvas class="confetti_canvas" id="confetti" aria-hidden="true"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/scene.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

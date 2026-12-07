@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Collection des ouvertures de cartes BUT
+    match /ouvertures/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasAll(['date', 'client', 'montant', 'type', 'commande'])
+        && request.resource.data.date is string
+        && request.resource.data.client is string
+        && request.resource.data.montant is number
+        && request.resource.data.type in ['Sans frais', 'Agios offerts', 'Comptant', 'Crédit classique'];
+    }
+  }
+}
